@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1116">
+  <title>Fables of Archived Quotidian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Caveat:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep:#0b1116; --bg-card:rgba(18,28,36,.88); --gold-warm:#e8b86d;
+      --gold-glow:rgba(232,184,109,.35); --crimson-accent:#9e2a2b;
+      --teal-tint:#1d3540; --cream-paper:#faf6ee; --text-main:#f2ece1; --text-muted:#9eb0b8;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      min-height:100vh; overflow-x:hidden; position:relative; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; padding:50px 16px;
+      background:var(--bg-deep); color:var(--text-main); font-family:'Plus Jakarta Sans',sans-serif;
+    }
+    body::before{
+      content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+      background:radial-gradient(circle at 15% 20%,rgba(158,42,43,.22),transparent 45%),
+      radial-gradient(circle at 85% 80%,rgba(29,53,64,.65),transparent 50%),
+      radial-gradient(circle at 50% 50%,rgba(232,184,109,.08),transparent 60%);
+    }
+    .film-grain{position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.035;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E")}
+    .cinema-bar{position:fixed;left:0;width:100%;height:18px;background:#05080a;z-index:100;border-color:rgba(232,184,109,.15);border-style:solid}
+    .cinema-bar.top{top:0;border-width:0 0 1px}.cinema-bar.bottom{bottom:0;border-width:1px 0 0}
+    #keypad-view{width:100%;max-width:580px;padding:28px 8px;text-align:center;transition:opacity .65s ease,transform .65s ease}
+    .archive-tag,.reel-label,.status-msg,.film-frame-num,.audio-pill,.back-btn{
+      font-family:'JetBrains Mono',monospace;letter-spacing:1.5px
+    }
+    .archive-tag{font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold-warm);margin-bottom:12px}
+    h1.main-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,7vw,4.2rem);font-weight:600;line-height:1.05;text-shadow:0 4px 24px #0009;margin-bottom:12px}
+    .subtitle{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.1rem,3vw,1.35rem);color:var(--gold-warm);line-height:1.45;margin:0 auto 22px;max-width:470px}
+    .intro-box{background:#ffffff0a;border:1px solid #e8b86d33;border-radius:8px;padding:14px 18px;font-size:.88rem;line-height:1.6;color:var(--text-muted);margin-bottom:28px;backdrop-filter:blur(6px)}
+    .display-screen{background:#060a0d;border:1px solid #e8b86d59;border-radius:10px;padding:16px;margin:0 auto 22px;max-width:300px;box-shadow:inset 0 2px 12px #000c,0 0 20px #e8b86d14}
+    .code-dots{font-family:'JetBrains Mono',monospace;font-size:clamp(1.35rem,6vw,1.8rem);letter-spacing:4px;color:var(--gold-warm);min-height:36px;height:auto;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;word-break:break-all;text-shadow:0 0 12px var(--gold-glow)}
+    .status-msg{font-size:.68rem;min-height:16px;margin-top:7px;color:var(--text-muted)}
+    .status-msg.error{color:#ff7777}
+    .keypad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:290px;margin:auto}
+    button{font:inherit}
+    .key-btn{background:var(--bg-card);border:1px solid #ffffff1a;color:var(--text-main);font-family:'JetBrains Mono',monospace;font-size:1.2rem;padding:15px 0;border-radius:10px;cursor:pointer;transition:.15s;box-shadow:0 4px 10px #0005;user-select:none}
+    .key-btn:hover{border-color:var(--gold-warm);background:#e8b86d1f;transform:translateY(-2px)}
+    .key-btn:active{transform:scale(.96)}
+    .key-btn.action-clear{font-size:.78rem;color:#ff8787;border-color:#ff878740}
+    .key-btn.action-enter{font-size:.78rem;background:linear-gradient(135deg,var(--crimson-accent),#6e1c1d);border-color:#e8b86d66;color:white;font-weight:600}
+    .shake{animation:shake .4s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+    #letter-view{display:none;width:100%;max-width:960px;padding:24px 0 48px;opacity:0;transition:opacity .8s ease}
+    .top-nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:30px;border-bottom:1px solid #e8b86d33;padding-bottom:14px}
+    .reel-label{font-size:.72rem;color:var(--gold-warm)}
+    .nav-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .audio-pill,.back-btn{display:none;align-items:center;gap:8px;background:#e8b86d1f;border:1px solid #e8b86d66;color:var(--gold-warm);font-size:.68rem;padding:8px 12px;border-radius:20px;cursor:pointer}
+    .back-btn{display:inline-flex;background:transparent;border-radius:6px}
+    .audio-pill:hover,.back-btn:hover{background:#e8b86d2b}
+    .letter-paper{background:var(--cream-paper);color:#1f2428;padding:clamp(25px,5vw,55px);border-radius:4px;box-shadow:0 20px 50px #0009,0 0 0 1px #e8b86d4d;margin-bottom:48px}
+    .letter-header{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;color:var(--crimson-accent);margin-bottom:20px;border-bottom:1px solid #1f24281f;padding-bottom:12px}
+    .letter-body{font-family:'Cormorant Garamond',serif;font-size:1.25rem;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+    .letter-signoff{font-family:'Caveat',cursive;font-size:1.8rem;color:var(--crimson-accent);margin-top:28px}
+    .section-heading{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:500;color:var(--gold-warm);text-align:center;margin-bottom:24px;letter-spacing:1px}
+    .polaroid-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:26px;margin-bottom:55px}
+    .polaroid{background:#fdfbf7;padding:12px 12px 38px;width:min(240px,44vw);box-shadow:0 14px 30px #0009;border-radius:2px;color:#222;transition:transform .3s}
+    .polaroid:nth-child(odd){transform:rotate(-2deg)}.polaroid:nth-child(even){transform:rotate(2deg)}
+    .polaroid:hover{transform:scale(1.04) rotate(0);z-index:2}
+    .polaroid img{width:100%;height:210px;object-fit:cover;display:block}
+    .polaroid-caption{text-align:center;margin-top:11px;font-family:'Caveat',cursive;color:#222;font-size:1.35rem}
+    .footer-note{text-align:center;color:#82939a;font-size:.7rem;margin-top:30px;letter-spacing:1px}
+    @media(max-width:520px){body{padding:42px 14px}.top-nav{align-items:flex-start}.nav-controls{width:100%}.letter-paper{padding:24px}.letter-body{font-size:1.15rem}.polaroid{width:min(220px,80vw)}}
+  </style>
+</head>
+<body>
+  <div class="cinema-bar top"></div><div class="cinema-bar bottom"></div><div class="film-grain"></div>
+
+  <main id="keypad-view">
+    <p class="archive-tag">ARCHIVE NO. 1225 // SCREENING ROOM</p>
+    <h1 class="main-title">Fables of Archived Quotidian</h1>
+    <p class="subtitle">To preserving memories, words, laughter, and love—mayst thou grow old wrapped in every meaning of lufu.</p>
+    <div class="intro-box">Merry Christmas, everyone! Enter the personal code I sent you privately, then press enter.</div>
+    <div class="display-screen" id="display-box">
+      <div class="code-dots" id="code-display" aria-live="polite"></div>
+      <div class="status-msg" id="status-msg" aria-live="polite">AWAITING PASSCODE</div>
+    </div>
+    <div class="keypad-grid" aria-label="Passcode keypad">
+      <button class="key-btn" data-key="1">1</button><button class="key-btn" data-key="2">2</button><button class="key-btn" data-key="3">3</button>
+      <button class="key-btn" data-key="4">4</button><button class="key-btn" data-key="5">5</button><button class="key-btn" data-key="6">6</button>
+      <button class="key-btn" data-key="7">7</button><button class="key-btn" data-key="8">8</button><button class="key-btn" data-key="9">9</button>
+      <button class="key-btn action-clear" id="clear-btn">CLEAR</button><button class="key-btn" data-key="0">0</button><button class="key-btn action-enter" id="enter-btn">ENTER</button>
+    </div>
+  </main>
+
+  <main id="letter-view">
+    <div class="top-nav">
+      <div class="reel-label" id="reel-id">REEL #01 // PRIVATE ARCHIVE</div>
+      <div class="nav-controls">
+        <button class="audio-pill" id="music-toggle" type="button"><span id="music-icon">▶</span><span id="music-label">PLAY SOUNDTRACK</span></button>
+        <button class="back-btn" id="lock-btn" type="button">← LOCK ARCHIVE</button>
+      </div>
+    </div>
+    <article class="letter-paper">
+      <h2 class="letter-header" id="friend-greeting">Dearest Friend,</h2>
+      <p class="letter-body" id="friend-letter">Merry Christmas, always.</p>
+      <p class="letter-signoff" id="friend-signoff">With love,</p>
+    </article>
+    <section aria-labelledby="snapshots-heading">
+      <h2 class="section-heading" id="snapshots-heading">Snapshots in Time</h2>
+      <div class="polaroid-grid" id="polaroid-container"></div>
+    </section>
+    <p class="footer-note">A MEMORY PRESERVED // ARCHIVE NO. 1225</p>
+  </main>
+
+  <audio id="bg-music" preload="none" loop></audio>
+
+  <script>
+    // Each friend has a personal passcode, soundtrack, letter, and exactly two polaroids.
+    const FRIENDS_DATA = {
+      "415327": { reel:"REEL #01 // GWEN", music:"music/friend1.mp3", songTitle:"Sparks", greeting:"my dearest, bebe,", letter:"theres a million ways i could start this message, but i think ill start it off by saying that i love you. maybe more than you could ever imagine, more than words could ever describe, or perhaps more than actions could ever show.\n\nthey say youre the sum of the people you surround yourself with. then i hope to be even a fraction as smart, as kind, and as pure-hearted as you are. i hope that, in some way, being your friend has allowed me to become a better person, because i genuinely think that knowing you is one of the loveliest things that has happened to me.\n\nim very, very thankful that we became best friends. out of all the people we could have crossed paths with, im glad it was you along with the others. im glad i get to know you beyond what everyone else sees, to witness your little quirks, hear your stories, and share with you the most ordinary and extraordinary parts of life.\n\ni hope you know how much you mean to me. i hope you never have to question whether youre appreciated, because you are. even on days when you dont see the good in yourself, i hope you remember that there is someone who sees so much of it in you.\n\nif theres one thing i wish for you, its that life treats you with the same gentleness you give to the people around you. you deserve all the beautiful things this world has to offer, and i hope you never settle for anything less.\n\nthank you for being one of my bestest friends and one of the people i hold closest to my heart. i love you, always.", signoff:"with all that i am, merry christmas from your bebe", polaroids:[{img:"https://picsum.photos/seed/friend1a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend1b/600/600",caption:"one for the archive"}] },
+      "1411801": { reel:"REEL #02 // JHANA", music:"music/friend2.mp3", songTitle:"A World Alone", greeting:"my dearest jhanaa,", letter:"i do not think i could ever put into words just how thankful i am to have you in my life. you have been one of the people who reminded me that even on the days when everything feels a little too heavy, there will always be someone willing to stay. thank you for being that person, for being there for me, and for making me feel that i never have to face everything on my own.\n\ni hope you never lose your spark again. you have this beautiful way of making the world around you feel a little brighter, and i hope you never forget that you deserve the same happiness you bring to everyone else. the beauty you carry within you is just as lovely as the one everyone gets to see.\n\nas the year ends, i hope you find yourself surrounded by the kind of happiness that never makes you question your worth. i hope the coming year gives you countless reasons to smile, opportunities to grow, and moments that remind you how wonderful life can be.", signoff:"please never dim your light for anyone. the world is a little better with you in it.", polaroids:[{img:"https://picsum.photos/seed/friend2a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend2b/600/600",caption:"one for the archive"}] },
+      "211201": { reel:"REEL #03 // JUL", music:"music/friend3.mp3", songTitle:"Yellow", greeting:"my dearest purple lover,", letter:"i do not think i say this enough, but i am genuinely so thankful for everything you have done for me. for every little thing, every moment you chose to be there, and every time you made things a little easier without even realizing it. you have such a pure heart, and i hope you never let the world take away that kindness of yours.\n\none of the things i admire most about you is how effortlessly kind you are. you have this way of making people feel welcomed and appreciated, and i hope you know that you deserve to receive all that love in return. i am so proud of you, jul. not just for the things you have achieved, but also for the person you continue to become. i hope you give yourself enough credit for making it this far.", signoff:"as the year ends, i wish for you a year filled with beautiful beginnings, answered prayers, and opportunities that will bring you closer to everything you have ever dreamed of. i hope life becomes gentler with you, because someone with a heart as pure as yours deserves nothing less.", polaroids:[{img:"https://picsum.photos/seed/friend3a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend3b/600/600",caption:"one for the archive"}] },
+      "4118025": { reel:"REEL #04 // ETHAN", music:"music/friend4.mp3", songTitle:"Coastline", greeting:"my bestest friend,", letter:"where do i even begin? i honestly think having you in my life is one of the greatest blessings i could ever ask for. you are quite literally my one call away, the person i know i can turn to whenever things get a little too much. and i hope you know that i will always be just as willing to show up for you as you have been for me.\n\nthank you for being someone i never have to hesitate to reach out to. thank you for listening, understanding, staying, and making sure i never feel like i am alone in whatever i go through. i do not think you realize how much comfort that brings me. sometimes, having someone who simply stays is already more than enough, and you have been that person for me countless times.\n\nas the year ends, i hope you know that i am incredibly proud of you. i hope the coming year brings you the happiness you have given to others, the opportunities you deserve, and the peace you sometimes forget to give yourself.", signoff:"no matter where life takes us, i hope you never forget how much you are appreciated.", polaroids:[{img:"https://picsum.photos/seed/friend4a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend4b/600/600",caption:"one for the archive"}] },
+      "5127991": { reel:"REEL #05 // SIGUE", music:"music/friend5.mp3", songTitle:"Night Changes", greeting:"my dearest brother,", letter:"if there is one thing i could never fail to appreciate about you, it is the way you bring joy into every corner you find yourself in. you are quite literally the sunshine in every cof i have, and i hope you never run out of reasons to smile. you have this wonderful ability to make even the most ordinary moments memorable, and i think that is something truly special.\n\nbeyond all the jokes and laughter, i hope you know how much i appreciate the person you are. your patience, your kindness, and the way you always look out for your friends are things i genuinely admire. you have such a big heart, and i hope the people around you never make you feel otherwise. thank you for being someone who makes others feel included, cared for, and remembered.\n\nas the year ends, i wish for you a year filled with laughter that never fades, friendships that never feel one-sided, and happiness that finds you even on the most unexpected days. i hope you receive the same warmth you constantly give to everyone else.", signoff:"never stop being the wonderful person that you are.", polaroids:[{img:"https://picsum.photos/seed/friend5a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend5b/600/600",caption:"one for the archive"}] },
+      "52211": { reel:"REEL #06 // ALY", music:"music/friend6.mp3", songTitle:"Tahanan", greeting:"my dearest aly,", letter:"where do i even begin? HAHAHAHA. first of all, i will never regret joining journalism because if i hadnt, i wouldnt have had the chance to meet someone as wonderful as you. out of all the things journalism has given me, meeting you is definitely one of the things i will forever be grateful for.\n\ni hope you learn to be kinder to yourself. please never think lesser of yourself just because you made a mistake or fell short of your own expectations. you are allowed to make mistakes, to have bad days, and to figure things out along the way. you dont have to be perfect to be someone worth admiring. i wish you could see yourself the way the people who love you do, because maybe then you would finally understand just how precious you are.\n\ni hope one day you get to see yourself through my eyes, even just for a moment. maybe then you would understand why i admire you so much, why i think so highly of you, and why i love you exactly as you are. there is so much beauty in you that you seem to overlook, and i hope you never let your own doubts convince you otherwise. your heart, your kindness, your presence, and even the little things you do make you someone incredibly special.\n\nthank you for always listening to my rants, for allowing me to share even the most random things with you, and for being someone i can turn to. i hope you know that you can do the same with me. whenever the world feels a little too heavy, whenever you need someone to listen, or whenever you simply need a shoulder to lean on, i will gladly be here. you never have to apologize for needing someone, and you never have to feel like a burden for expressing what you feel.\n\nand oh, thank you for all our calls. for every night we spend talking about how our days went, for all the random stories, endless yapping, little updates, and conversations that somehow make even the most ordinary days feel a little more special. i dont think you realize how much i look forward to those calls. sometimes, it isnt even about what we talk about, but the fact that i get to share a little part of my day with you and hear about yours too. i hope we never outgrow this. i hope that even as life gets busier and we find ourselves caught up in our own little worlds, we still find our way back to these nightly conversations. i hope i never lose this part of us, because what we have is something i genuinely want to keep for a very, very long time.\n\nim genuinely glad our paths crossed. i have learned so much from your pure heart, and i hope you never lose that beautiful part of yourself. please dont let the world make you feel like you have to dim your light just to fit in. keep being the kind, wonderful person that you are, but remember to give yourself the same kindness you so effortlessly give to everyone else.\n\nas the year comes to an end, i pray that God continues to guide you towards the things your heart has been quietly wishing for. may He grant you the strength to overcome the days you find difficult, the courage to believe in yourself, and the happiness you deserve in every little thing. i hope the coming year is gentle with you, that you find more reasons to be proud of yourself, and that you finally begin to recognize the beauty that everyone else has been seeing in you all along.", signoff:"thank you for being you, aly. i hope life gives you countless reasons to smile, and i hope you never forget that you are loved, appreciated, and cherished more than you know.", polaroids:[{img:"https://picsum.photos/seed/friend6a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend6b/600/600",caption:"one for the archive"}] },
+      "2252101": { reel:"REEL #07 // JAYV", music:"music/friend7.mp3", songTitle:"Every Breath You Take", greeting:"my twin,", letter:"i am genuinely so thankful that life allowed our paths to cross. i do not think i could ever fully express how much i appreciate your presence in my life. you have one of the longest patience i have ever encountered, and the way you continue to understand people, even when things are not always easy, is something i deeply admire.\n\nyou are one of the kindest people i know, and i hope you never feel like your kindness goes unnoticed. the way you treat others, the understanding you extend, and the faith you carry are all things that make you such a wonderful person. i admire how you remain gentle with the people around you, and i hope you continue to grow in the faith that makes you who you are.\n\nas the year ends, i pray that God continues to guide you in every decision you make. may He bless you with opportunities, genuine happiness, and the strength to overcome whatever challenges come your way. i hope you receive every good thing this world has to offer, because you deserve so much of it.", signoff:"thank you for being my twin. i am so proud of you, always.", polaroids:[{img:"https://picsum.photos/seed/friend7a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend7b/600/600",caption:"one for the archive"}] },
+      "519891": { reel:"REEL #08 // SHIO", music:"music/friend8.mp3", songTitle:"Germany & Rome", greeting:"my girl,", letter:"where do i even begin with you? i swear, your smile is one of the brightest things in this world, and i hope you never run out of reasons to show it. you remind me so much of your favorite flower, the sunflower. just like one, you have this way of bringing warmth and brightness wherever you go. and honestly, i hope you never stop shining.\n\ni am so incredibly thankful to have someone like you in my life. thank you for being someone i can share moments with, laugh with, and simply enjoy life with. i hope you know that your presence is appreciated more than you could ever imagine. you have this lovely way of making people feel happy just by being around, and i hope you receive that same happiness in return.\n\nas the year ends, i wish for you a year filled with beautiful memories, exciting adventures, and endless reasons to smile. i hope you continue to bloom into the person you have always wanted to become, and may life always give you reasons to keep looking forward.", signoff:"please keep that beautiful smile of yours.", polaroids:[{img:"https://picsum.photos/seed/friend8a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend8b/600/600",caption:"one for the archive"}] },
+      "5521": { reel:"REEL #09 // AYE", music:"music/friend9.mp3", songTitle:"I Quit Drinking", greeting:"my dearest aye,", letter:"i genuinely think you are one of the reasons i have become the person i am today. you have taught me so much about kindness, gentleness, and loving people wholeheartedly, even without realizing it. i used to think that being soft was something to be afraid of, but knowing you made me understand that there is so much beauty in having a heart that chooses to remain kind.\n\nthank you for being one of the people who made me want to become better. thank you for every little thing you have done, for every moment you have been there, and for simply being the wonderful person that you are. i hope you understand how much your presence means to me. even your smile has this way of making an entire room feel happier, and i hope you never lose that.", signoff:"as the year ends, i wish for you a life that is just as beautiful as the heart you carry. i hope you are surrounded by people who appreciate you, understand you, and love you as much as you deserve. may the coming year be gentle with you.", polaroids:[{img:"https://picsum.photos/seed/friend9a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend9b/600/600",caption:"one for the archive"}] },
+      "1119181": { reel:"REEL #10 // KAIRA", music:"music/friend10.mp3", songTitle:"u + me = heart", greeting:"kaira,", letter:"my bbg,\n\ni hope you know just how thankful i am to have you in my life. sometimes, i think about all the things you have done for me, and i realize that there are simply too many to count. thank you for always being there, for listening whenever i need someone, and for making me feel that i have someone i can always turn to. i appreciate you more than words could ever explain.\n\ni am genuinely so proud of you, kaira. i hope you recognize how far you have come and how much you have grown. please do not be too hard on yourself whenever things do not go according to plan. you are doing better than you think, and i hope you never forget that you have so many people rooting for you.\n\nas the year ends, i wish for you nothing but happiness, peace, and countless opportunities to become the person you dream of being. and of course, i hope you and orit continue to grow together, understand each other, and build something beautiful. may your relationship remain filled with love, patience, and genuine happiness.", signoff:"thank you for everything, kaira. i am always proud of you.", polaroids:[{img:"https://picsum.photos/seed/friend10a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend10b/600/600",caption:"one for the archive"}] },
+      "41583": { reel:"REEL #11 // CHEN", music:"music/friend11.mp3", songTitle:"Landslide", greeting:"chen,", letter:"my TOMBOYY EYY,\n\ni just want to take this opportunity to remind you how much i appreciate having you in my life. thank you for all the things you have done for me, even the little ones that you might have already forgotten. thank you for being there whenever i needed someone, for listening to me, and for making me feel that i am never entirely on my own.\n\ni hope you know that i am genuinely proud of you. proud of the things you have accomplished, proud of the challenges you have managed to overcome, and most importantly, proud of the person you continue to become. i know that life is not always as easy as we would like it to be, but i hope you never forget that you are capable of so many wonderful things.\n\nas the year ends, i wish for you a new chapter filled with opportunities, genuine friendships, and moments that make you appreciate how far you have come. i hope you find happiness in the little things and peace in the things you cannot control. may life be kind to you in ways you never expected.", signoff:"thank you for being part of my life. i am always rooting for you.", polaroids:[{img:"https://picsum.photos/seed/friend11a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend11b/600/600",caption:"one for the archive"}] },
+      "1891": { reel:"REEL #12 // SHA", music:"music/friend12.mp3", songTitle:"Robbers", greeting:"sha,", letter:"pre,\n\ni do not think there is a perfect way to express just how thankful i am for you, but i hope this letter comes close. thank you for everything you have done for me, for every time you chose to be there, and for all the little moments that have made having you in my life so meaningful. i hope you know that none of those things go unnoticed.\n\ni want you to know how incredibly proud i am of you. sometimes, we get so caught up in everything happening around us that we forget to appreciate how far we have come. so please, give yourself a little more credit. you have made it through so many things, and you continue to grow into someone you should be proud of. i hope you never underestimate yourself or the things you are capable of achieving.", signoff:"as the year ends, i wish for you a year filled with answered prayers, unexpected blessings, and opportunities that bring you closer to your dreams. i hope you find people who make you feel just as appreciated as you make others feel.", polaroids:[{img:"https://picsum.photos/seed/friend12a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend12b/600/600",caption:"one for the archive"}] },
+      "9311252": { reel:"REEL #13 // YUMI", music:"music/friend13.mp3", songTitle:"Purple", greeting:"yumi,", letter:"my editorial writer,\n\ni hope you know how genuinely grateful i am to have met someone like you. thank you for everything you have done for me, for the times you have been there, and for every little thing that has made my days a little better. i may not always say it, but i truly appreciate having you around, and i hope you never question how much you mean to me.\n\ni am so proud of you, yumi. i hope you never forget that. whether it is something big that you have accomplished or something small that you have managed to get through, i hope you learn to celebrate yourself in every way possible. you deserve to be proud of the person you are becoming, even on the days when you feel like you are not making enough progress.\n\nas the year ends, i hope the coming year gives you everything you have been silently wishing for. i hope you find happiness in unexpected places, meet people who bring out the best in you, and experience moments that make life feel a little more beautiful. above all, i hope you remain happy and at peace with yourself.", signoff:"thank you for being part of my life.", polaroids:[{img:"https://picsum.photos/seed/friend13a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend13b/600/600",caption:"one for the archive"}] },
+      "51291018": { reel:"REEL #14 // ELIJAH", music:"music/friend14.mp3", songTitle:"Birds of a Feather", greeting:"eli,", letter:"elijah,\n\ni just want you to know how thankful i am to have you as a friend. thank you for all the things you have done for me, for being there whenever i needed someone, and for all the moments you have shared with me. sometimes, the smallest acts of kindness mean more than people realize, and i hope you know that i appreciate every single one of them.\n\ni am genuinely proud of you, eli. i hope you never forget how much you have accomplished and how far you have come. there will always be moments when things get difficult, when you question yourself, or when you feel like you are falling behind, but i hope you remember that your journey is your own. you do not have to have everything figured out just yet. take your time and allow yourself to grow.\n\nas the year ends, i wish for you a year filled with new opportunities, beautiful memories, and genuine happiness. i hope you achieve the things you have been working so hard for, and may you always find the strength to keep going even when things get difficult.", signoff:"thank you for being someone i am lucky to call a friend. i am always rooting for you.", polaroids:[{img:"https://picsum.photos/seed/friend14a/600/600",caption:"a memory together"},{img:"https://picsum.photos/seed/friend14b/600/600",caption:"one for the archive"}] }
+    };
+
+    let currentInput = "";
+    let currentSongTitle = "";
+    const $ = (id) => document.getElementById(id);
+    const displayEl = $("code-display");
+    const statusEl = $("status-msg");
+    const displayBox = $("display-box");
+    const audioEl = $("bg-music");
+    const musicToggleBtn = $("music-toggle");
+
+    function updateDisplay() {
+      displayEl.textContent = currentInput;
+    }
+    function pressKey(num) {
+      if (currentInput.length >= 8) return;
+      currentInput += String(num);
+      statusEl.textContent = "ENTERING CODE...";
+      statusEl.classList.remove("error");
+      updateDisplay();
+    }
+    function clearCode() {
+      currentInput = "";
+      statusEl.textContent = "AWAITING PASSCODE";
+      statusEl.classList.remove("error");
+      updateDisplay();
+    }
+    function triggerError(message) {
+      statusEl.textContent = message;
+      statusEl.classList.add("error");
+      displayBox.classList.remove("shake");
+      void displayBox.offsetWidth;
+      displayBox.classList.add("shake");
+      window.setTimeout(() => { currentInput = ""; updateDisplay(); }, 650);
+    }
+    function submitCode() {
+      const friend = FRIENDS_DATA[currentInput];
+      if (!friend) return triggerError("INVALID PASSCODE");
+      statusEl.textContent = "ACCESS GRANTED";
+      openLetter(friend);
+    }
+    function addImageCard(container, className, image, caption, alt) {
+      const wrapper = document.createElement("div");
+      wrapper.className = className;
+      const img = document.createElement("img");
+      img.src = image;
+      img.alt = alt;
+      img.loading = "lazy";
+      const text = document.createElement("div");
+      text.className = className === "polaroid" ? "polaroid-caption" : "film-frame-num";
+      text.textContent = caption;
+      wrapper.append(img, text);
+      container.appendChild(wrapper);
+    }
+    function openLetter(data) {
+      $("reel-id").textContent = data.reel;
+      $("friend-greeting").textContent = data.greeting;
+      $("friend-letter").textContent = data.letter;
+      $("friend-signoff").textContent = data.signoff;
+
+      const polaroids = $("polaroid-container");
+      polaroids.replaceChildren();
+      (data.polaroids || []).forEach(item => addImageCard(polaroids, "polaroid", item.img, item.caption || "", "A shared memory"));
+
+      audioEl.pause();
+      audioEl.removeAttribute("src");
+      audioEl.load();
+      currentSongTitle = data.songTitle || "SOUNDTRACK";
+      if (data.music) {
+        audioEl.src = data.music;
+        musicToggleBtn.style.display = "inline-flex";
+        $("music-icon").textContent = "▶";
+        $("music-label").textContent = "PLAY: " + currentSongTitle;
+        // Browsers may block autoplay; the visible button remains available.
+        audioEl.play().then(() => {
+          $("music-icon").textContent = "❚❚";
+          $("music-label").textContent = currentSongTitle;
+        }).catch(() => {});
+      } else {
+        musicToggleBtn.style.display = "none";
+      }
+
+      const keypad = $("keypad-view");
+      const letter = $("letter-view");
+      keypad.style.opacity = "0";
+      window.setTimeout(() => {
+        keypad.style.display = "none";
+        letter.style.display = "block";
+        window.scrollTo({top:0,behavior:"smooth"});
+        requestAnimationFrame(() => { letter.style.opacity = "1"; });
+      }, 450);
+    }
+    function toggleMusic() {
+      if (audioEl.paused) {
+        audioEl.play().then(() => {
+          $("music-icon").textContent = "❚❚";
+          $("music-label").textContent = currentSongTitle;
+        }).catch(() => {
+          $("music-label").textContent = "UNABLE TO PLAY AUDIO";
+        });
+      } else {
+        audioEl.pause();
+        $("music-icon").textContent = "▶";
+        $("music-label").textContent = "PAUSED // " + currentSongTitle;
+      }
+    }
+    function lockArchive() {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      const letter = $("letter-view");
+      letter.style.opacity = "0";
+      window.setTimeout(() => {
+        letter.style.display = "none";
+        $("keypad-view").style.display = "block";
+        clearCode();
+        requestAnimationFrame(() => { $("keypad-view").style.opacity = "1"; });
+        window.scrollTo({top:0,behavior:"smooth"});
+      }, 450);
+    }
+
+    document.querySelectorAll("[data-key]").forEach(button => button.addEventListener("click", () => pressKey(button.dataset.key)));
+    $("clear-btn").addEventListener("click", clearCode);
+    $("enter-btn").addEventListener("click", submitCode);
+    $("music-toggle").addEventListener("click", toggleMusic);
+    $("lock-btn").addEventListener("click", lockArchive);
+    document.addEventListener("keydown", event => {
+      if ($("keypad-view").style.display === "none") return;
+      if (/^[0-9]$/.test(event.key)) pressKey(event.key);
+      else if (event.key === "Backspace") { currentInput = currentInput.slice(0,-1); updateDisplay(); }
+      else if (event.key === "Enter") submitCode();
+    });
+    updateDisplay();
+  </script>
+</body>
+</html>
